@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f2e4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Месяцы">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Месяцы работы — сколько стоит жизнь на самом деле</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=PT+Mono&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3ecdc; --paper2: #ede3cd; --ink: #32291b; --ink2: #6f6049;
+    --line: #32291b; --bad: #8f2f2a;
+    --gold: #96742f; --gold2: #c2a35c; --cream: #f6f0e2;
+    --serif: "PT Serif", Georgia, "Times New Roman", serif;
+    --mono: "PT Mono", "Courier New", Courier, monospace;
+    --disp: "Oranienbaum", "PT Serif", Georgia, serif;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: var(--ink); color: var(--cream); }
+  body {
+    background: radial-gradient(130% 100% at 50% 10%, #f8f2e4 0%, #f3ecdc 55%, #e9dec6 100%) fixed;
+    color: var(--ink);
+    font-family: var(--serif); line-height: 1.6;
+    padding: 0 16px 48px; max-width: 780px; margin: 0 auto;
+  }
+  body::before { content: ""; display: block; height: 9px; background: linear-gradient(var(--ink) 0 7px, var(--gold2) 7px 9px); }
+  /* бумажное зерно поверх всего листа (не мешает кликам) */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 9999;
+    background-image: var(--grain); opacity: .07;
+    pointer-events: none; mix-blend-mode: multiply;
+  }
+  h1 { font-family: var(--disp); font-size: 31px; line-height: 1.12; margin: 14px 0 6px; letter-spacing: .01em; }
+  h2 { font-family: var(--disp); font-weight: 400; font-size: 21px; margin-bottom: 12px; letter-spacing: .02em; display: flex; align-items: center; gap: 12px; }
+  h2::before, h2::after { /* золотые линейки по бокам — орнамент заголовка */
+    content: ""; flex: 1; height: 5px;
+    border-top: 1px solid var(--gold2); border-bottom: 1px solid var(--gold2);
+  }
+  .sub { color: var(--ink2); font-size: 14.5px; font-style: italic; margin-bottom: 18px; }
+  .card {
+    background: rgba(250, 244, 231, .6); border: 1px solid rgba(50,41,27,.75);
+    border-radius: 0; padding: 20px 22px; margin-bottom: 18px;
+    box-shadow: 4px 4px 0 rgba(50,41,27,.08);
+    position: relative;
+  }
+  .card::after { /* золотая гравюрная рамка */
+    content: ""; position: absolute; inset: 4px;
+    border: 1px solid rgba(150,116,47,.38); pointer-events: none;
+  }
+  .topline { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; flex-wrap: wrap; }
+  .topline .grow { flex: 1; }
+  select, input {
+    background: var(--cream); color: var(--ink);
+    border: 1px solid rgba(50,41,27,.7); border-radius: 0;
+    padding: 7px 10px; font-size: 15px; font-family: var(--serif);
+    box-shadow: inset 0 1px 2px rgba(50,41,27,.08);
+  }
+  select:focus, input:focus { outline: none; border-color: var(--gold); box-shadow: inset 0 1px 2px rgba(50,41,27,.08), 0 0 0 2px rgba(150,116,47,.25); }
+  input[type=number] { font-family: var(--mono); }
+  input[type=range] { padding: 0; accent-color: var(--gold); box-shadow: none; }
+  .yearline { display: flex; align-items: center; gap: 14px; margin: 10px 0 2px; }
+  .yearline input[type=range] { flex: 1; }
+  .year-big {
+    font-size: 32px; font-weight: 700; color: var(--gold); font-family: var(--mono);
+    min-width: 100px; text-align: center; font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--gold2); border-bottom: 1px solid var(--gold2); padding: 2px 0;
+  }
+  .wagebox { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; border-top: 1px dotted var(--ink2); padding-top: 10px; }
+  .wagebox input { width: 140px; }
+  .wagebox label { color: var(--ink2); font-size: 13px; }
+  .btn {
+    background: var(--ink); border: 1px solid var(--ink); color: var(--cream); font-weight: 700;
+    border-radius: 0; padding: 8px 16px; cursor: pointer; font-size: 14px; font-family: var(--serif);
+    letter-spacing: .03em; box-shadow: inset 0 0 0 1px rgba(194,163,92,.55), 2px 2px 0 rgba(50,41,27,.3);
+  }
+  .btn:hover { background: var(--gold); border-color: var(--gold); color: var(--cream); }
+  .btn:active { transform: translate(1px, 1px); box-shadow: inset 0 0 0 1px rgba(194,163,92,.55); }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px dotted var(--ink2); }
+  .row:last-child { border-bottom: none; }
+  .row .name { flex: 1; font-size: 15.5px; }
+  .row .emoji { font-size: 18px; margin-right: 4px; }
+  .row .val { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; }
+  .row .bar { width: 130px; height: 11px; border: 1px solid rgba(50,41,27,.7); background: var(--cream); overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
+  .row .bar i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--gold) 0 2px, var(--cream) 2px 5px); }
+  .row .del {
+    background: none; border: none; color: var(--bad); cursor: pointer;
+    font-size: 17px; padding: 0 4px; line-height: 1; font-family: var(--serif);
+  }
+  .row .approx { color: var(--ink); font-size: 12px; vertical-align: super; }
+  .tiny { color: var(--ink2); font-size: 12px; }
+  .err { color: var(--bad); font-weight: 700; }
+  .src { color: var(--ink2); font-size: 11.5px; margin-top: 8px; font-style: italic; }
+  .convert { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .convert input { width: 150px; }
+  .result { font-family: var(--mono); font-size: 19px; font-weight: 700; margin-top: 10px; min-height: 28px; }
+  .warn { color: var(--bad); font-size: 13px; margin-top: 6px; display: none; font-style: italic; }
+  details { margin-top: 10px; border-top: 1px dotted var(--ink2); padding-top: 8px; }
+  summary { cursor: pointer; color: var(--ink); font-size: 14px; font-weight: 700; }
+  .legend { font-size: 13.5px; }
+  .conf-est { color: var(--ink2); font-size: 10px; vertical-align: super; }
+  a { color: var(--ink); text-decoration-color: var(--gold); text-underline-offset: 2px; }
+  a:hover { background: var(--gold); color: var(--cream); text-decoration: none; }
+  .kicker { color: var(--ink2); font-weight: 700; font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; font-family: var(--mono); }
+
+  /* форма добавления + поиск цены */
+  .addform { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .addform input[type=text] { width: 150px; }
+  .addform input[type=number] { width: 110px; }
+  .addform .em { width: 46px; text-align: center; }
+  .findrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .findrow input[type=text] { flex: 1; min-width: 180px; }
+  #cands { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cand {
+    background: var(--cream); border: 1px solid rgba(50,41,27,.7); border-radius: 0;
+    padding: 8px 12px; cursor: pointer; font-size: 13px; text-align: left;
+    color: var(--ink); font-family: var(--serif);
+    transition: border-color .15s, background .15s;
+  }
+  .cand:hover { background: var(--gold); border-color: var(--gold); color: var(--cream); }
+  .cand .p { font-family: var(--mono); font-weight: 700; color: inherit; font-size: 15px; display: block; }
+  .cand .h { color: inherit; opacity: .72; font-size: 11px; }
+  #searchStatus { font-size: 12.5px; color: var(--ink2); margin-top: 8px; font-style: italic; }
+  #searchStatus .hint { color: var(--gold); font-style: normal; }
+
+  /* ===== интро: первая полоса газеты ===== */
+  #intro {
+    position: fixed; inset: 0; z-index: 50; overflow-y: auto;
+    background: radial-gradient(130% 100% at 50% 10%, #f8f2e4 0%, #f3ecdc 55%, #e9dec6 100%);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 26px 16px 60px;
+  }
+  #intro.hide { display: none; }
+  .intro-card { max-width: 740px; width: 100%; }
+  .masthead { text-align: center; border-bottom: 3px double var(--ink); padding: 12px 0; position: relative; }
+  .masthead::before { content: ""; position: absolute; top: 3px; left: 0; right: 0; border-top: 1px solid var(--ink); }
+  .orn { color: var(--gold); font-size: 12px; letter-spacing: .9em; margin-right: -.9em; margin-bottom: 6px; }
+  .paper-name { font-family: var(--disp); font-size: 58px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; line-height: 1; }
+  .paper-date {
+    font-family: var(--mono); font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .12em;
+    border-top: 1px solid var(--gold2); border-bottom: 1px solid var(--gold2); margin-top: 10px; padding: 4px 0;
+  }
+  .page-title { font-size: 26px; }
+  .intro-card h1 { font-family: var(--disp); font-weight: 400; font-size: 42px; line-height: 1.18; margin: 18px 0 12px; }
+  .intro-card h1 span { font-style: italic; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .intro-p { font-size: 16px; margin: 0 0 14px; }
+  .intro-p::first-letter { /* буквица */
+    font-family: var(--disp); font-size: 54px; line-height: .78;
+    float: left; padding: 5px 10px 0 0; color: var(--gold);
+  }
+  .intro-dim { color: var(--ink2); font-size: 13px; font-style: italic; }
+  .scene { border-top: 1px solid var(--ink); padding: 14px 0 16px; margin: 0; }
+  .scene .num {
+    display: inline-block; width: 26px; height: 26px;
+    background: var(--ink); color: var(--cream); font-weight: 700; text-align: center;
+    line-height: 26px; font-size: 14px; margin-right: 8px; vertical-align: middle; font-family: var(--mono);
+    box-shadow: 0 0 0 1px var(--cream), 0 0 0 2px var(--gold2);
+  }
+  .scene h3 { display: inline; font-family: var(--disp); font-size: 22px; font-weight: 400; letter-spacing: .02em; vertical-align: middle; }
+  .scene .art {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    color: var(--ink); background: var(--paper2); border: 1px solid var(--gold2);
+    box-shadow: inset 0 0 0 3px var(--paper2), inset 0 0 0 4px rgba(150,116,47,.45);
+    border-radius: 0; padding: 12px 14px; margin-top: 12px; overflow-x: auto; white-space: pre;
+  }
+  .scene .art b { font-weight: 700; }
+  .scene .art i { font-style: normal; color: var(--ink2); }
+  .scene .cap { color: var(--ink2); font-size: 13.5px; margin-top: 9px; }
+  .scene .cap b { color: var(--ink); }
+  .scene .num { font-family: var(--disp); }
+
+  /* будущее: тёмный разворот с рваным краем (глубокая тёплая ночь, не чёрный) */
+  .future {
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(194,163,92,.16) 0%, rgba(194,163,92,0) 55%),
+      linear-gradient(160deg, #3a3021 0%, #2b2317 60%, #241d13 100%);
+    color: var(--paper);
+    margin-top: 10px; padding: 24px 24px 26px;
+    position: relative;
+    box-shadow: 4px 6px 0 rgba(50,41,27,.25);
+    clip-path: polygon(
+      0 7px, 3% 2px, 7% 8px, 12% 3px, 18% 9px, 24% 2px, 31% 7px, 38% 3px, 45% 9px, 52% 2px, 59% 8px, 66% 3px, 73% 9px, 80% 2px, 87% 7px, 94% 3px, 100% 8px,
+      100% calc(100% - 8px), 94% calc(100% - 3px), 87% calc(100% - 9px), 80% calc(100% - 2px), 73% calc(100% - 8px), 66% calc(100% - 3px), 59% calc(100% - 9px), 52% calc(100% - 2px), 45% calc(100% - 8px), 38% calc(100% - 3px), 31% calc(100% - 7px), 24% calc(100% - 2px), 18% calc(100% - 9px), 12% calc(100% - 3px), 7% calc(100% - 8px), 3% calc(100% - 2px), 0 calc(100% - 7px)
+    );
+  }
+  .future::before { /* золотая рамка-гравюра на тёмном */
+    content: ""; position: absolute; inset: 10px;
+    border: 1px solid rgba(194,163,92,.55); pointer-events: none;
+  }
+  .future .scene { border-top-color: rgba(236,227,206,.85); }
+  .future .scene .num { background: var(--gold); color: #fff9ec; box-shadow: 0 0 0 1px #2b2317, 0 0 0 2px var(--gold2); }
+  .future .scene .art { background: rgba(0,0,0,.18); border-color: rgba(194,163,92,.5); box-shadow: inset 0 0 0 3px rgba(43,35,23,0), inset 0 0 0 4px rgba(194,163,92,.28); color: var(--paper); }
+  .future .scene .art i { color: rgba(236,227,206,.66); }
+  .future .scene .cap { color: rgba(236,227,206,.8); }
+  .future .scene .cap b { color: var(--gold2); }
+  .verdict { border: 1px solid rgba(194,163,92,.7); padding: 16px 18px; margin: 16px 0 0; box-shadow: inset 0 0 0 3px rgba(43,35,23,.9), inset 0 0 0 4px rgba(194,163,92,.4); }
+  .verdict .kicker { color: var(--gold2); opacity: 1; margin-bottom: 6px; display: block; letter-spacing: .18em; }
+  .verdict p { margin: 0; font-size: 15px; }
+  .go-row { display: flex; gap: 14px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+  .btn-big {
+    background: var(--gold); color: #fff9ec; border: 1px solid var(--gold2); cursor: pointer;
+    font-family: var(--disp); font-size: 19px; font-weight: 400; letter-spacing: .04em;
+    padding: 12px 28px; border-radius: 0;
+    box-shadow: 0 0 0 3px #2b2317, 0 0 0 4px var(--gold2), 4px 6px 0 rgba(194,163,92,.25);
+  }
+  .btn-big:hover { background: var(--gold2); color: #2b2317; }
+  .btn-big:active { transform: translate(1px, 1px); }
+  .how-link { color: var(--ink); cursor: pointer; font-size: 13px; font-style: italic; text-decoration: underline; text-decoration-color: var(--gold); }
+
+  /* ===== ОТКУДА ЦЕНА? — лестница цепочки стоимости ===== */
+  .chainrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chainrow input[type=text] { width: 110px; }
+  .chainstatus { font-size: 12.5px; color: var(--ink2); font-style: italic; margin-top: 8px; }
+  .chainstatus .hint { color: var(--gold); font-style: normal; font-weight: 700; }
+  .stair {
+    border-left: 2px solid var(--gold2); margin: 10px 0 10px 6px;
+    padding: 6px 0 6px 14px; position: relative;
+  }
+  .stair::before { content: ""; position: absolute; left: -2px; top: 0; width: 10px; height: 2px; background: var(--gold2); }
+  .stair-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .stair-head .stitle { font-size: 15.5px; font-weight: 700; }
+  .stair-head .snum { font-family: var(--mono); font-size: 11px; color: var(--ink2); }
+  .stair-val { font-family: var(--mono); font-weight: 700; font-size: 16px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stair-base { color: var(--ink2); font-size: 12.5px; font-style: italic; margin-top: 2px; }
+  .stair-src { color: var(--ink2); font-size: 11.5px; font-style: italic; margin-top: 4px; }
+  .stair-vat { font-size: 12px; color: var(--ink); margin-top: 3px; font-family: var(--mono); }
+  .stair-missing { color: var(--ink2); font-style: italic; font-size: 14px; }
+  .stair-missing b { color: var(--bad); font-style: normal; }
+  .badge {
+    display: inline-block; font-size: 10.5px; padding: 1px 7px;
+    border: 1px solid rgba(50,41,27,.55); font-family: var(--mono);
+    letter-spacing: .04em; white-space: nowrap; vertical-align: baseline;
+  }
+  .badge.cat { background: var(--paper2); }
+  .badge.st-fact { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .badge.st-est { background: var(--gold); color: #fff9ec; border-color: var(--gold); }
+  .badge.st-notexist { background: none; color: var(--ink2); border-style: dashed; }
+  .badge.st-nodata { background: none; color: var(--bad); border-style: dotted; }
+  .ltotal {
+    border-top: 2px solid var(--ink); margin-top: 12px; padding-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline;
+  }
+  .ltotal .val { font-family: var(--mono); font-weight: 700; font-size: 19px; }
+  .ltotal .mo { font-size: 13.5px; color: var(--ink2); font-style: italic; }
+  .chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin-top: 8px; }
+  .chgrid label { font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; gap: 2px; }
+  .chgrid input { width: 100%; font-size: 13px; padding: 4px 6px; }
+  .tdbox { border-top: 1px dotted var(--ink2); margin-top: 14px; padding-top: 10px; }
+  .verdict2 { border: 1px solid var(--gold2); background: var(--paper2); padding: 10px 14px; margin-top: 10px; font-size: 14.5px; }
+  .verdict2 .ok { color: var(--ink); font-weight: 700; }
+  .verdict2 .rest { color: var(--bad); font-weight: 700; }
+  .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+  .cmpcol { border: 1px solid rgba(50,41,27,.5); padding: 10px; background: rgba(250,244,231,.5); }
+  .cmpcol h4 { font-family: var(--disp); font-weight: 400; font-size: 16px; margin-bottom: 6px; }
+  .cmpstep { font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted var(--ink2); display: flex; justify-content: space-between; gap: 6px; }
+  .cmpstep .v { font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmpmissing { color: var(--ink2); font-style: italic; }
+  .chq { color: var(--gold); font-style: normal; font-weight: 700; }
+  #chCands { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  @media (max-width: 620px) {
+    body { padding: 0 10px 30px; }
+    .row .bar { display: none; }
+    .paper-name { font-size: 34px; }
+    .intro-card h1 { font-size: 30px; }
+    .intro-p::first-letter { font-size: 44px; }
+    .card { padding: 14px 14px; }
+    .card::after { inset: 3px; }
+    .future { padding: 18px 14px 20px; }
+  }
+</style>
+</head>
+<body>
+<script src="data.js"></script>
+
+<!-- ===== ВСТУПЛЕНИЕ: первая полоса ===== -->
+<div id="intro">
+  <div class="intro-card">
+    <div class="masthead">
+      <div class="orn">✦ ✦ ✦</div>
+      <div class="paper-name">Месяцы работы</div>
+      <div class="paper-date" id="introDate">экономический листок · без ИИ · без ключей</div>
+    </div>
+    <h1>Цены — в месяцах твоей работы.<br><span>Старые деньги — в сегодняшние.</span></h1>
+    <p class="intro-p">Сайт-калькулятор: переводит цены в <b>месяцы твоей работы</b> и пересчитывает <b>старые деньги в сегодняшние</b>. Россия, США — официальная статистика; <b>любая другая страна вписывается сама</b> (оценка по данным Всемирного банка). Любую вещь сайт может <b>найти в интернете сам</b>. Никакого ИИ — поиск, деление и честные источники.</p>
+
+    <div class="scene">
+      <span class="num">1</span><h3>Деньги — резиновая линейка</h3>
+      <div class="art"> <i>2006:</i> батон хлеба  <b>25 ₽</b>    семёрка <b>155 000 ₽</b>
+ <i>2026:</i> батон хлеба <b>140 ₽</b>    Granta  <b>850 000 ₽</b>
+
+ «Подорожало в 5,5 раза!» — кричат рубли.
+ Но зарплата выросла не в 5,5 раза…</div>
+      <div class="cap">Рубли и доллары измерять неудобно: их самих инфляция растягивает каждый год. Сравнивать 2006 и 2026 в деньгах — как мерять рост резиновой линейкой.</div>
+    </div>
+
+    <div class="scene">
+      <span class="num">2</span><h3>Месяц работы — жёсткая линейка</h3>
+      <div class="art"> <i>цена</i> ÷ <i>зарплата того года</i> = <b>месяцы работы</b>
+
+  хлеб-06:  25 ÷ 10 634  = <b>1 ч</b> (24 мин)
+  хлеб-26: 140 ÷ 103 014 = <b>1 ч</b> (26 мин)
+
+  семёрка-06: 155 000 ÷ 10 634  = <b>14,6 мес</b>
+  Granta-26:  850 000 ÷ 103 014 = <b>8,2 мес</b></div>
+      <div class="cap">Вот теперь честно: хлеб почти не менялся, а <b>машина стала дешевле в 1,8 раза</b> — хотя в рублях «подорожала в 5,5 раз». Двигаешь год — смотришь месяцы.</div>
+    </div>
+
+    <div class="future">
+      <div class="scene">
+        <span class="num">3</span><h3>Любая вещь — сайт найдёт сам</h3>
+        <div class="art">пишешь: <b>PlayStation 5</b> → сайт лезет в поиск
+вытаскивает цены из результатов →
+  <i>$499 — bestbuy.com</i>   <i>$549 — walmart.com</i>
+тапаешь цену → строка в твоей таблице
+
+страна любая: <b>Германия</b> → ≈4 300 €/мес (ВБ, оценка)</div>
+        <div class="cap">Поиск — через открытый читатель jina.ai и DuckDuckGo, без ИИ и без ключей. Цену вытаскивает регулярка, источник (магазин) виден рядом. Сверь перед важным решением: поиск бывает неточен.</div>
+      </div>
+
+      <div class="verdict">
+        <span class="kicker">зачем это вообще (теория)</span>
+        <p>Импортные вещи завязаны на доллар (телефон, техника), местные — на национальные деньги (хлеб, бензин). Если в <b>месяцах работы</b> импорт вдруг сильно «разъехался» с местным — рынок перекошен, и обычно он <b>схлопывается обратно</b>: курсом или ценами. Это <b>не предсказание завтрашнего курса</b>, а компас направления — он строится на этой же странице, этапом 2.</p>
+      </div>
+
+      <div class="go-row">
+        <button class="btn-big" id="goBtn">Понятно, поехали →</button>
+        <span class="intro-dim">Данные: Росстат, ЦБ, BLS, EIA, Всемирный банк. Не инвестрекомендация.</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // шапка-дата: живая дата выпуска (в чернильном стиле газеты)
+  (function () {
+    const d = new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const i = document.getElementById("introDate");
+    if (i) i.textContent = d + " · выпуск первый · цена этого листка — ноль месяцев работы";
+  })();
+</script>
+
+<div class="masthead">
+  <div class="paper-name">Месяцы работы</div>
+  <div class="paper-date" id="topDate">цены в месяцах, не в деньгах · без ИИ</div>
+</div>
+<h1 class="page-title">Сколько стоит жизнь на самом деле <span class="how-link" id="howLink">· как это работает?</span></h1>
+<div class="sub">Цены в деньгах — резиновая линейка. Цена в месяцах работы — жёсткая. Данные: Росстат, ЦБ РФ, BLS, EIA, Всемирный банк. Без ИИ — поиск и деление в твоём браузере.</div>
+<script>
+  (function () {
+    const t = document.getElementById("topDate");
+    if (!t) return;
+    const d = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+    t.textContent = d + " · цены в месяцах, не в деньгах · без ИИ";
+  })();
+</script>
+
+<div class="card">
+  <div class="topline">
+    <div class="grow"></div>
+    <input id="cc" list="ccList" placeholder="страна (впиши любую)" autocomplete="off" title="Любая страна: Россия, США, Германия, Казахстан…">
+    <datalist id="ccList"></datalist>
+  </div>
+  <div class="yearline">
+    <input type="range" id="year" min="2000" max="2026" value="2006" step="1">
+    <div class="year-big" id="yearLabel">2006</div>
+  </div>
+  <div class="tiny" id="wageNote"></div>
+  <div class="wagebox">
+    <label>Твоя зарплата сейчас, <span class="curLbl">₽</span>/мес:</label>
+    <input type="number" id="myWage" min="100" step="100">
+    <label>÷ зарплатой выбранного года →</label>
+    <div class="tiny" id="wageThen"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Цены <span id="anchorYearLabel">2006</span> года — в месяцах работы <em class="tiny">(средней зарплате того года)</em></h2>
+  <div id="rows"></div>
+  <div class="src" id="rowsSrc"></div>
+  <details>
+    <summary>+ добавить свой товар <b>(сайт может найти цену сам)</b></summary>
+    <div class="findrow">
+      <input type="text" id="qName" placeholder="что найти? например: PlayStation 5">
+      <button class="btn btn-sm" id="qFind">🔍 Найти цену</button>
+    </div>
+    <div id="searchStatus"></div>
+    <div id="cands"></div>
+    <div class="addform">
+      <input type="text" class="em" id="fEmoji" placeholder="📦" maxlength="4">
+      <input type="text" id="fName" placeholder="что это?">
+      <input type="number" id="fPrice" placeholder="цена" min="0">
+      <input type="number" id="fYear" min="1990" max="2026" step="1">
+      <button class="btn btn-sm" id="fAdd">В список</button>
+      <span class="tiny">цена в <span class="curLbl">₽</span>; сохранится в браузере</span>
+    </div>
+    <div class="warn" id="fWarn"></div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>Конвертер «туда-обратно»</h2>
+  <div class="convert">
+    <input type="number" id="cVal" placeholder="цена" min="0">
+    <select id="cYearFrom"></select>
+    <span>→</span>
+    <select id="cYearTo"></select>
+    <button class="btn" onclick="convert()">Перенести</button>
+  </div>
+  <div class="tiny">Перенос = цена × (зарплата целевого года ÷ зарплата исходного). «Сколько бы это стоило, если бы продавалось за те же месяцы работы».</div>
+  <div class="result" id="cResult"></div>
+  <div class="warn" id="cWarn"></div>
+</div>
+
+<div class="card">
+  <h2>Откуда цена? <span class="tiny">(цепочка стоимости: от производителя до полки)</span></h2>
+  <div class="chainrow">
+    <input type="text" id="chProduct" value="Сыр" title="Пока описана цепочка сыра; шаблоны других товаров — предложения по развитию">
+    <select id="chKind">
+      <option value="">вид не указан (диапазон)</option>
+      <option value="полутвёрдый">полутвёрдый</option>
+      <option value="мягкий">мягкий</option>
+      <option value="твёрдый (пармезан)">твёрдый (пармезан)</option>
+    </select>
+    <button class="btn btn-sm" id="chBuild">🧱 Построить лестницу</button>
+    <button class="btn btn-sm" id="chFind">🔍 Найти цены</button>
+    <button class="btn btn-sm" id="chCompare">⚖ Сравнить годы</button>
+  </div>
+  <div class="chainstatus" id="chainStatus"></div>
+  <div id="ladderBox"></div>
+  <div class="tdbox">
+    <div class="findrow">
+      <label>реальная цена полки: <input type="number" id="chShelf" min="0" step="1" placeholder="напр. 800"></label>
+      <label class="tiny"><input type="checkbox" id="chShelfVat" checked> цена включает налог</label>
+      <button class="btn btn-sm" id="chCheck">⚖ Сверить с расчётом</button>
+    </div>
+    <div id="tdResult"></div>
+  </div>
+  <div id="chCands"></div>
+  <details class="chParams">
+    <summary>параметры ступеней (дефолты — оценки, впиши свои)</summary>
+    <div class="chgrid">
+      <label>молоко, <span class="chCurLbl">₽</span>/л (пусто = найти)<input type="number" id="chMilk" min="0" step="0.5" placeholder="найти"></label>
+      <label><input type="checkbox" id="chMilkVat" checked> цена молока уже с НДС (извлечь делением)</label>
+      <label>норма расхода, л/кг<input type="number" id="chNorm" value="10" min="1" max="30" step="0.5"></label>
+      <label>завод (энергия, труд), % от сырья<input type="number" id="chPlant" value="15" min="0" max="100" step="1"></label>
+      <label>упаковка, <span class="chCurLbl">₽</span>/кг<input type="number" id="chPack" value="25" min="0" step="1"></label>
+      <label>контроль (сертификация, вет.), <span class="chCurLbl">₽</span>/кг<input type="number" id="chCert" value="10" min="0" step="1"></label>
+      <label>перевозка: топливо, <span class="chCurLbl">₽</span>/кг<input type="number" id="chTrans" value="5" min="0" step="1"></label>
+      <label>расстояние, км<input type="number" id="chDist" value="500" min="0" step="50"></label>
+      <label>загрузка фуры, кг<input type="number" id="chTruck" value="20000" min="100" step="1000"></label>
+      <label>опт: наценка, %<input type="number" id="chOpt" value="25" min="0" step="1"></label>
+      <label>розница: наценка, %<input type="number" id="chRetail" value="30" min="0" step="1"></label>
+      <label>прибыль производителя, %<input type="number" id="chProfit" value="10" min="0" step="1"></label>
+    </div>
+    <div class="tiny" style="margin-top:6px">Легенда категорий: <b>налог</b> (НДС) · <b>обязательный платёж государству</b> (дорожные сборы) · <b>услуги контроля</b> — сертификация, лаборатория, веттребования, это НЕ налоги · <b>наценки</b> (опт, розница) · <b>прибыль</b> — остаток после прочих ступеней.<br>
+    Типы цифр: <span class="badge st-fact">факт/норматив</span> с источником · <span class="badge st-est">≈ж</span> расчётная оценка — сверить · <span class="badge st-notexist">не существовало</span> в этом году · <span class="badge st-nodata">данных нет</span> (существовало, не нашли). Остаток не размазывается.</div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>Как это читать</h2>
+  <div class="legend">
+    <b>Месяцы работы</b> = цена ÷ средняя зарплата того года.<br><br>
+    <b>Россия и США</b> — официальная статистика (Росстат, BLS). <b>Другие страны</b> — оценка сайта по Всемирному банку: ВВП на занятого × доля труда 0,55, из ППС-долларов в местную валюту. Помечена <span class="approx">≈</span><sup class="conf-est">ж</sup> — грубее официальной, сверь с нацстатом, если важно.<br>
+    <b>Найденная цена</b> — из поиска (магазин/пресса в источнике), не официальный ряд: сверь перед важным решением.<br>
+    <span class="approx">≈</span> — цена из другой страны, пересчитана по текущему курсу.<br>
+    <sup class="conf-est">ж</sup> — расчётная цифра, сверяется при ревизии.
+  </div>
+</div>
+
+<div class="card">
+  <div class="tiny">
+    Источники: <a href="https://rosstat.gov.ru" target="_blank" rel="noopener">Росстат</a> (зарплаты, цены), <a href="https://www.cbr.ru" target="_blank" rel="noopener">ЦБ РФ</a> (курс),
+    <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED/BLS</a> и <a href="https://www.eia.gov" target="_blank" rel="noopener">EIA</a> (США),
+    <a href="https://api.worldbank.org" target="_blank" rel="noopener">Всемирный банк</a> (страны, ППС),
+    <a href="https://open.er-api.com" target="_blank" rel="noopener">ER-API</a> (курсы валют),
+    витрина <a href="https://roschart.ru" target="_blank" rel="noopener">roschart.ru</a>, архивы прессы и магазинных цен (helpix.ru, motor.ru, techpoisk.online).
+    Курс сегодня: <span id="fxLive"></span>.<br>
+    Это аналитический проект, не инвестиционная рекомендация. Средняя зарплата ≠ твоя: подставь свою в поле выше.
+    Код и данные: <a href="https://github.com/" target="_blank" rel="noopener">GitHub, лицензия MIT</a>.
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const WB = "https://api.worldbank.org/v2";
+const LS = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  fresh: (k, ms) => { const v = LS.get(k); return v && v.ts && (Date.now() - v.ts < ms) ? v : null; }
+};
+const DAY = 24 * 3600 * 1000;
+
+// ===== состояние =====
+let CC = localStorage.getItem("tp_cc") || "ru";   // "ru" | "us" | ISO2
+let CC_NAME = "";        // человекочитаемое имя текущей страны (для сообщений)
+let CUR = "₽", CCODE = "RUB", LOCALE = "ru-RU";
+let WAGE = null;         // {series:{year:val}, official:bool, src, notes, conf}
+let RATES = null;        // {cur: per-USD} от er-api (кэш 24ч)
+let YEARS = [2006, 2026];
+
+const fmt = n => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 });
+const fmtMoney = n => Math.round(n).toLocaleString(LOCALE) + " " + CUR;
+const fmt2 = n => n.toLocaleString(LOCALE, { maximumFractionDigits: 2 }); // мелкие величины (тарифы, ₽/кг) без огрубления до 1 знака
+
+// ===== курсы валют (er-api, кэш 24ч) =====
+async function loadRates() {
+  const c = LS.fresh("tp_fx", DAY);
+  if (c) { RATES = c.rates; return; }
+  try {
+    const r = await fetch("https://open.er-api.com/v6/latest/USD");
+    const j = await r.json();
+    if (j && j.rates) { RATES = j.rates; LS.set("tp_fx", { ts: Date.now(), rates: RATES }); }
+  } catch (e) { /* офлайн-фолбэк ниже */ }
+  if (!RATES) RATES = { USD: 1, RUB: DATA.usdRub, EUR: DATA.usdRub / 100, GBP: DATA.usdRub / 118, CNY: DATA.usdRub / 11.5 };
+}
+function rate(cur) { return (RATES && RATES[cur]) || (cur === "USD" ? 1 : (cur === "RUB" ? DATA.usdRub : 1)); }
+function toLocal(amount, fromCur) { // в валюту текущей страны
+  if (!CCODE) return { v: amount, approx: false };
+  if (!fromCur || fromCur === CCODE) return { v: amount, approx: false };
+  return { v: amount * rate(CCODE) / rate(fromCur), approx: true };
+}
+
+// ===== официальные страны (RU/US) =====
+function officialConf(cc) {
+  const c = DATA.countries[cc];
+  CUR = c.cur; CCODE = c.ccode; LOCALE = c.locale;
+  WAGE = { series: c.wage.series, official: true, src: c.wage.src, notes: c.wage.notes || {}, conf: c.wage.conf || {} };
+}
+
+// ===== любая страна: Всемирный банк =====
+async function wbIndicator(iso3, code, perPage) {
+  const key = "tp_wb_" + iso3 + "_" + code;
+  const c = LS.fresh(key, DAY);
+  if (c) return c.data;
+  // Всемирный банк периодически отдаёт 502/виснет молча: 2 попытки, таймаут 6 с на попытку, пауза 1.5 c
+  // худший случай на индикатор ~13.5 с, на все 3 — ~40 с, потом честная ошибка вместо вечного «⏳»
+  let j = null, lastErr = null;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const ctl = new AbortController();
+      const killer = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(`${WB}/country/${iso3}/indicator/${code}?format=json&per_page=${perPage || 70}`, { signal: ctl.signal });
+      clearTimeout(killer);
+      if (r.ok) { j = await r.json(); break; }
+      lastErr = new Error("HTTP " + r.status);
+    } catch (e) { lastErr = e; }
+    if (i < 1) await new Promise(res => setTimeout(res, 1500));
+  }
+  if (!j) throw lastErr || new Error("нет связи с ВБ");
+  const data = {};
+  (j[1] || []).forEach(x => { if (x.value != null) data[x.date] = x.value; });
+  LS.set(key, { ts: Date.now(), data });
+  return data;
+}
+// карта стран ВБ-широкой базы: ISO2 → {c3: ISO3|null, cur: код валюты}, для стран вне словаря 65
+// источник: npm-пакет countries-list на jsDelivr (36 КБ, CORS всегда открыт; restcountries.com умер по CORS), кэш 24 ч
+// c3 может отсутствовать — Всемирный банк принимает и ISO2-код страны
+let curMapPromise = null;
+function fetchCurrencyMap() {
+  if (curMapPromise) return curMapPromise;
+  curMapPromise = (async () => {
+    const c = LS.fresh("tp_curmap", DAY);
+    if (c && c.data && Object.keys(c.data).length) return c.data;
+    const r = await fetch("https://cdn.jsdelivr.net/npm/countries-list@3.1.1/countries.min.json");
+    const j = await r.json();
+    const m = {};
+    Object.keys(j).forEach(iso2 => {
+      const cur = (j[iso2].currency || [])[0];
+      if (cur) m[iso2] = { c3: null, cur };
+    });
+    if (!Object.keys(m).length) throw new Error("пустая карта валют");
+    LS.set("tp_curmap", { ts: Date.now(), data: m });
+    return m;
+  })();
+  return curMapPromise;
+}
+
+async function worldConf(iso2, _retry) {
+  const meta = DATA.world[iso2];
+  const name = CC_NAME || (meta ? meta.w : iso2);
+  $("wageNote").innerHTML = "⏳ оцениваю зарплату по Всемирному банку…";
+  try {
+    await loadRates();
+    let c3 = meta ? meta.c : null;
+    let curCode = meta ? meta.cur : null;
+    if (!curCode) {
+      const info = (await fetchCurrencyMap())[iso2];
+      if (info) { c3 = info.c3; curCode = info.cur; }
+    }
+    if (!curCode) throw new Error("валюта не определена");
+    if (!RATES || !RATES[curCode]) throw new Error("нет курса " + curCode);
+    CUR = meta ? meta.cu : curCode; CCODE = curCode; LOCALE = "en-GB";
+    const em = await wbIndicator(c3 || iso2, "SL.GDP.PCAP.EM.KD");   // ВВП на занятого, ППС
+    const ppp = await wbIndicator(c3 || iso2, "NY.GDP.PCAP.PP.CD");  // ВВП на душу, ППС
+    const nom = await wbIndicator(c3 || iso2, "NY.GDP.PCAP.CD");     // ВВП на душу, номинал USD
+    const ys = Object.keys(em).map(Number).filter(y =>
+      ppp[y] != null && nom[y] != null && ppp[y] > 0 && nom[y] > 0).sort((a, b) => a - b);
+    if (!ys.length) throw new Error("нет данных ВБ");
+    const series = {};
+    ys.forEach(y => {
+      const intlMo = em[y] * DATA.LABOR_SHARE / 12;   // intl $/мес
+      const factor = ppp[y] / nom[y];                 // intl $ за 1 USD
+      series[y] = Math.round(intlMo / factor * rate(curCode));  // местная валюта/мес
+    });
+    WAGE = {
+      series, official: false,
+      src: `оценка по Всемирному банку (ВВП на занятого × ${DATA.LABOR_SHARE} доля труда, ППС ${ys[0]}–${ys[ys.length - 1]}; курс ER-API)`,
+      notes: {}, conf: { "*": "est" }
+    };
+    return true;
+  } catch (e) {
+    // ВБ периодически тормозит/502: ретраи внутри wbIndicator спасают не всегда
+    // (наблюдалось: оба таймаута по 6 с подряд). Одна автоматическая перепопытка
+    // всего расчёта через 2 с: успешные индикаторы уже в кэше LS — дёшево.
+    if (!_retry) {
+      $("wageNote").innerHTML = "⏳ Всемирный банк тормозит — пробую ещё раз…";
+      await new Promise(r => setTimeout(r, 2000));
+      return worldConf(iso2, 1);
+    }
+    CCODE = ""; // без валюты: конвертация чужих цен отключена, чтобы не молоть ложные цифры
+    const msg = `<span class="err">Не вышло оценить зарплату (${name}): нет связи с Всемирным банком или нет данных. Укажи свою зарплату полем ниже — месяцы посчитаются по ней.</span>`;
+    $("wageNote").innerHTML = msg;
+    WAGE = { series: {}, official: false, src: "нет данных", notes: {}, conf: {}, errorMsg: msg };
+    return false;
+  }
+}
+
+// ===== выбор страны =====
+const ALIAS = { "россия": "ru", "russia": "ru", "сша": "us", "usa": "us", "америка": "us", "united states": "us" };
+function parseCountry(text) {
+  const t = text.trim().toLowerCase();
+  if (ALIAS[t]) return ALIAS[t];
+  for (const [iso2, m] of Object.entries(DATA.world)) if (m.w.toLowerCase() === t) return iso2;
+  // составные подписи из datalist: «USA / США» — пробуем каждую часть
+  const parts = t.split(/[\/,]+/).map(s => s.trim()).filter(Boolean);
+  for (const p of parts) {
+    if (ALIAS[p]) return ALIAS[p];
+    for (const [iso2, m] of Object.entries(DATA.world)) if (m.w.toLowerCase() === p) return iso2;
+  }
+  return null; // английские имена достраиваются фолбэком по кэшу ВБ в обработчике
+}
+// список стран ВБ (англ. имя → ISO2), кэш 24 ч; promise чтобы дождались и в фолбэке
+let wbNamesPromise = null;
+function fetchWbCountries() {
+  if (wbNamesPromise) return wbNamesPromise;
+  wbNamesPromise = (async () => {
+    const c = LS.fresh("tp_wb_countries", DAY);
+    if (c && Array.isArray(c.data) && c.data[0] && c.data[0].n) return c.data; // новый формат
+    const r = await fetch(DATA.worldURL);
+    const j = await r.json();
+    const list = (j[1] || [])
+      .filter(x => x.region && x.region.value !== "Aggregates" && x.iso2Code)
+      .map(x => ({ n: x.name.toLowerCase(), i: x.iso2Code }));
+    LS.set("tp_wb_countries", { ts: Date.now(), data: list });
+    return list;
+  })();
+  return wbNamesPromise;
+}
+async function applyCountry() {
+  localStorage.setItem("tp_cc", CC);
+  const official = CC === "ru" || CC === "us";
+  if (official) officialConf(CC);
+  else {
+    const ok = await worldConf(CC);
+    if (!ok) { $("year").disabled = true; renderRows(+$("year").value); return; }
+  }
+  $("year").disabled = false;
+  document.querySelectorAll(".curLbl").forEach(el => el.textContent = CUR);
+  document.querySelectorAll(".chCurLbl").forEach(el => el.textContent = CUR);
+  $("myWage").value = localStorage.getItem("tp_wage_" + CC) || "";
+  fillYears();
+  renderRows(+$("year").value);
+  updateWageThen();
+}
+
+// ===== утилиты рядов =====
+function yearsOf() { return WAGE ? Object.keys(WAGE.series).map(Number).sort((a, b) => a - b) : []; }
+function nearestYear(y) {
+  const Y = yearsOf(); if (!Y.length) return null;
+  let best = Y[0], d = Infinity;
+  for (const yy of Y) { const dd = Math.abs(yy - y); if (dd < d) { d = dd; best = yy; } }
+  return best;
+}
+function wageOf(y) {
+  if (!WAGE) return NaN;
+  const s = WAGE.series;
+  if (s[y] != null) return s[y];
+  const ny = nearestYear(y);
+  if (ny != null && s[ny] != null) return s[ny];
+  const my = +$("myWage").value;   // фолбэк: обещание «укажи свою зарплату» выполняется
+  return my > 0 ? my : NaN;
+}
+function months(price, y) { return price / wageOf(y); }
+function niceDuration(m) {
+  if (m >= 1.5) return fmt(m) + " мес.";
+  if (m >= 0.5) return fmt(m * 4.33) + " нед.";
+  const days = m * 21.7;
+  if (days >= 1) return fmt(days) + " раб. дн.";
+  const hours = days * 8;
+  if (hours >= 1) return fmt(hours) + " раб. ч";
+  return fmt(hours * 60) + " раб. мин";
+}
+
+// ===== свой список =====
+function getCustom() { return LS.get("tp_custom_v1", []); }
+function setCustom(a) { LS.set("tp_custom_v1", a); }
+
+function displayedItems(year) {
+  const items = [];
+  const c = DATA.countries[CC];
+  if (c) for (const a of c.anchors) {
+    let y = a.series[year] !== undefined ? year : null;
+    if (y === null) {
+      let d = Infinity;
+      for (const yy of Object.keys(a.series).map(Number)) {
+        const dd = Math.abs(yy - year); if (dd < d) { d = dd; y = yy; }
+      }
+    }
+    if (y !== null) items.push({ item: a, year: y, custom: false });
+  }
+  for (const it of getCustom()) items.push({ item: it, year: it.year, custom: true, shown: toLocal(it.price, it.cur), cross: !!it.cur && it.cur !== CCODE });
+  return items;
+}
+function barWidth(m, max) { return Math.max(2, Math.min(100, m / max * 100)); }
+
+function renderRows(year) {
+  $("anchorYearLabel").textContent = year;
+  const items = displayedItems(year);
+  const ms = items.map(it => months(it.shown ? it.shown.v : it.item.series[it.year], it.year)).filter(v => isFinite(v));
+  const max = Math.max(...ms, 0.01);
+  let html = "", srcs = [];
+  items.forEach((it, i) => {
+    const price = it.shown ? it.shown.v : it.item.series[it.year];
+    const m = months(price, it.year);
+    const conf = it.item.conf && (it.item.conf[it.year] || it.item.conf["*"]) ? '<sup class="conf-est">ж</sup>' : "";
+    const approx = it.cross ? '<span class="approx">≈</span>' : "";
+    const del = it.custom ? ` <button class="del" data-i="${i}" title="удалить">×</button>` : "";
+    const label = it.custom
+      ? `${it.item.emoji || "📦"} ${it.item.name} <span class="tiny">(${it.item.year}${it.cross ? ", " + it.item.cur : ""}${it.item.src ? ", " + it.item.src : ""})</span>`
+      : `${it.item.emoji} ${it.item.name}`;
+    const val = isFinite(m) ? niceDuration(m) : "—";
+    const bar = isFinite(m) ? barWidth(m, max) : 0;
+    html += `<div class="row"><span class="name">${label}${del}</span>` +
+            `<span class="val">${val}${conf}${approx}</span>` +
+            `<span class="bar"><i style="width:${bar}%"></i></span></div>`;
+    if (!it.custom) {
+      const s = it.item.srcs[it.year] || it.item.srcs["*"];
+      if (s) srcs.push(`${it.item.name.split(":")[0]} [${it.year}]: ${s}`);
+    }
+  });
+  $("rows").innerHTML = html;
+  $("rowsSrc").innerHTML = srcs.map(s => "• " + s).join("<br>");
+  $("rows").querySelectorAll(".del").forEach(b => b.addEventListener("click", () => {
+    const all = displayedItems(year);
+    const target = all[+b.dataset.i];
+    if (target && target.custom) {
+      setCustom(getCustom().filter(c => c.id !== target.item.id));
+      renderRows(+$("year").value);
+    }
+  }));
+}
+
+// ===== зарплата: заметка и «твоя тогда» =====
+function updateWageThen() {
+  if (!WAGE) return;
+  const y = +$("year").value;
+  const my = +$("myWage").value || 0;
+  const last = yearsOf().slice(-1)[0];
+  $("wageThen").textContent = my && last
+    ? "= " + fmtMoney(my * wageOf(y) / wageOf(last)) + " в " + y + " году" : "";
+  const w = WAGE;
+  if (w.errorMsg) {
+    $("wageNote").innerHTML = w.errorMsg + (my > 0
+      ? `<br><span class="tiny">Считаю по твоей зарплате: <b>${fmtMoney(my)}</b> — одна и та же для всех лет.</span>`
+      : "");
+    return;
+  }
+  const mark = w.official ? "" : ' <span class="approx">≈</span><sup class="conf-est">ж</sup>';
+  const note = w.notes[y] ? " (" + w.notes[y] + ")" : "";
+  const has = w.series[y] != null || yearsOf().length;
+  $("wageNote").innerHTML = has
+    ? `Средняя зарплата ${y} (${w.src}): <b>${fmtMoney(wageOf(y))}</b>${mark}${note}`
+    : "";
+}
+
+function fillYears() {
+  YEARS = yearsOf();
+  if (!YEARS.length) { $("year").disabled = true; return; }
+  const opts = YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
+  $("cYearFrom").innerHTML = opts; $("cYearTo").innerHTML = opts;
+  $("cYearFrom").value = YEARS[Math.min(6, YEARS.length - 1)];
+  $("cYearTo").value = YEARS[YEARS.length - 1];
+  const sl = $("year");
+  sl.min = YEARS[0]; sl.max = YEARS[YEARS.length - 1];
+  if (+sl.value < YEARS[0] || +sl.value > YEARS[YEARS.length - 1]) sl.value = YEARS[Math.min(6, YEARS.length - 1)];
+  $("yearLabel").textContent = sl.value;
+}
+
+function convert() {
+  const v = +$("cVal").value, y1 = +$("cYearFrom").value, y2 = +$("cYearTo").value;
+  $("cWarn").style.display = "none";
+  if (!v || v <= 0) { $("cResult").textContent = "Введи цену."; return; }
+  const w1 = wageOf(y1), w2 = wageOf(y2);
+  if (!isFinite(w1) || !isFinite(w2)) {
+    $("cWarn").textContent = "Нет данных о зарплате за выбранные годы — введи свою зарплату слева (тогда пересчёт по ней) или выбери другую страну.";
+    $("cWarn").style.display = "block";
+    $("cResult").textContent = "";
+    return;
+  }
+  const out = v * (w2 / w1);
+  $("cResult").textContent = `${fmtMoney(v)} (${y1}) → ${fmtMoney(out)} (${y2}) — за те же месяцы работы`;
+}
+
+// ===== АВТОПОИСК ЦЕНЫ (jina → DuckDuckGo → regex, без ИИ) =====
+const SYMS = { "$": "USD", "€": "EUR", "£": "GBP", "₽": "RUB", "¥": "JPY", "₺": "TRY", "₴": "UAH", "₸": "KZT", "₩": "KRW", "₹": "INR" };
+const SYMBOLS = Object.keys(SYMS).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
+
+function parseNum(s) {
+  let t = s.replace(/\s/g, "");
+  if (/\d,\d{3}(?!\d)/.test(t)) t = t.replace(/,/g, "");
+  else t = t.replace(",", ".");
+  const v = parseFloat(t);
+  return isFinite(v) ? v : null;
+}
+function extractCandidates(text) {
+  const links = [];
+  const linkRe = /\[([^\]]*)\]\(https:\/\/duckduckgo\.com\/l\/\?uddg=([^)&]+)/g;
+  let m;
+  while ((m = linkRe.exec(text)) !== null) {
+    try { links.push({ pos: m.index, host: new URL(decodeURIComponent(m[2])).hostname.replace(/^www\./, "") }); }
+    catch (e) {}
+  }
+  const cands = [];
+  const push = (price, sym, pos) => {
+    let host = null;
+    for (const L of links) if (L.pos < pos) host = L.host; else break;
+    if (!host) {
+      const around = text.slice(Math.max(0, pos - 200), pos + 60);
+      const dm = around.match(/([a-z0-9-]+\.(com|ru|net|org|de|co\.uk|io|jp|fr|it|es|pl|ca|au|nl|se|ch|cz|kz|ua|by|tr|br|in|cn))/i);
+      if (dm) host = dm[1].toLowerCase();
+    }
+    if (price > 1) cands.push({ price, cur: SYMS[sym] || "USD", host, pos });
+  };
+  const reA = new RegExp("([" + SYMBOLS + "])\\s?([\\d][\\d.,\\s]{0,11}\\d)", "g");
+  let mm;
+  while ((mm = reA.exec(text)) !== null) {
+    const v = parseNum(mm[2]);
+    if (v != null) push(v, mm[1], mm.index);
+  }
+  const reB = new RegExp("([\\d][\\d.,\\s]{0,11}\\d)\\s?([" + SYMBOLS + "]|руб\\.?|USD|EUR|GBP)", "gi");
+  while ((mm = reB.exec(text)) !== null) {
+    const v = parseNum(mm[1]);
+    if (v != null) {
+      const sym = mm[2].length > 1 ? (mm[2].toUpperCase().startsWith("РУБ") ? "₽" : (mm[2].toUpperCase() === "USD" ? "$" : (mm[2].toUpperCase() === "EUR" ? "€" : "£"))) : mm[2];
+      push(v, sym, mm.index);
+    }
+  }
+  // дедуп по округлённой цене, частотная сортировка
+  const seen = new Map();
+  for (const c of cands) {
+    const k = c.cur + ":" + Math.round(c.price);
+    if (!seen.has(k)) seen.set(k, { ...c, n: 1 });
+    else seen.get(k).n++;
+  }
+  let uniq = [...seen.values()];
+  // отсев мусора 1: «выросли НА 2,96 ₽» — дельта, не цена (перед ценой «на», рядом глагол изменения)
+  const changeWord = /(вырос|подорожа|подешев|снизил|упал|прибав|повыс|пониз|рост)/i;
+  uniq = uniq.filter(c => {
+    const before = text.slice(Math.max(0, c.pos - 15), c.pos);
+    if (!/\bна\s+$/i.test(before)) return true;
+    const ctx = text.slice(Math.max(0, c.pos - 120), c.pos);
+    return !changeWord.test(ctx);
+  });
+  // отсев мусора 2: выброс от медианы в >25 раз (при >=4 кандидатах) — косяки агрегаторов
+  if (uniq.length >= 4) {
+    const prices = uniq.map(c => c.price).sort((a, b) => a - b);
+    const med = prices[Math.floor(prices.length / 2)];
+    if (med > 0) uniq = uniq.filter(c => c.price >= med / 25 && c.price <= med * 25);
+  }
+  return uniq.sort((a, b) => b.n - a.n || b.price - a.price).slice(0, 8);
+}
+
+let pendingSrc = null;
+async function findPrice() {
+  const name = $("qName").value.trim();
+  const st = $("searchStatus");
+  $("cands").innerHTML = "";
+  if (!name) { st.textContent = "Напиши, что искать."; return; }
+  st.textContent = "⏳ ищу в интернете (DuckDuckGo через читатель jina.ai)…";
+  pendingSrc = null;
+  try {
+    const ddg = "https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(name + " price");
+    const r = await fetch("https://r.jina.ai/" + ddg);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const text = await r.text();
+    const cands = extractCandidates(text);
+    if (!cands.length) { st.innerHTML = "Цен в результатах не нашлось. <a href=\"" + ddg + "\" target=\"_blank\" rel=\"noopener\">Открыть поиск вручную</a> и ввести цену ниже."; return; }
+    st.innerHTML = `Нашёл ${cands.length} цен. Тапни нужную — подставится в форму (источник виден в таблице; цены из поиска — сверь):`;
+    if (/авиабилет|перел[её]т|авиарейс|билет.*(самол|эконом)|flight|airfare|plane ticket/i.test(name)) {
+      st.innerHTML += ` <span class="hint">Автопоиск ловит минимальные тарифы (лоукостеры и агрегаторы) — средняя цена перелёта обычно заметно выше.</span>`;
+    }
+    const cur = CCODE;
+    $("cands").innerHTML = cands.map((c, i) => {
+      const loc = toLocal(c.price, c.cur);
+      return `<button class="cand" data-i="${i}"><span class="p">${c.cur === cur ? "" : (loc.approx ? "≈ " : "")}${Math.round(loc.v).toLocaleString(LOCALE)} ${CUR}</span><span class="h">${c.host || "источник?"} · ${c.price.toLocaleString()} ${c.cur}${loc.approx ? " (по курсу)" : ""}</span></button>`;
+    }).join("");
+    $("cands").querySelectorAll(".cand").forEach(b => b.addEventListener("click", () => {
+      const c = cands[+b.dataset.i];
+      const loc = toLocal(c.price, c.cur);
+      $("fPrice").value = Math.round(loc.v);
+      $("fYear").value = new Date().getFullYear();
+      if (!$("fName").value) $("fName").value = $("qName").value;
+      pendingSrc = c.host || null;
+      st.textContent = "Подставлено: " + c.price.toLocaleString() + " " + c.cur + (c.host ? " (" + c.host + ")" : "") + ". Жми «В список».";
+    }));
+  } catch (e) {
+    const ddg = "https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(name + " price");
+    st.innerHTML = `Автопоиск недоступен (${String(e).slice(0, 80)}). <a href="${ddg}" target="_blank" rel="noopener">Открыть поиск вручную</a> — нагугли цену и введи ниже.`;
+  }
+}
+
+function addCustom() {
+  const name = $("fName").value.trim();
+  const price = +$("fPrice").value;
+  const year = +$("fYear").value || +$("year").value;
+  const emoji = ($("fEmoji").value.trim() || "📦").slice(0, 4);
+  const warn = $("fWarn");
+  warn.style.display = "none";
+  if (!name || price <= 0 || year < 1990 || year > 2026) {
+    warn.textContent = "Нужны имя и цена, год 1990–2026.";
+    warn.style.display = "block";
+    return;
+  }
+  const all = getCustom();
+  all.push({ id: Date.now(), name, emoji, price, year, cur: CCODE, country: CC, src: pendingSrc });
+  setCustom(all);
+  $("fName").value = ""; $("fPrice").value = ""; pendingSrc = null;
+  renderRows(+$("year").value);
+}
+
+// ===== ОТКУДА ЦЕНА? — лестница цепочки стоимости =====
+const CHAIN_CATS = {
+  market: "рыночная закупка", tech: "технология", plant: "расходы производства",
+  control: "услуги контроля (не налог)", fee: "обязательный платёж государству",
+  margin: "наценка", profit: "прибыль", tax: "налог"
+};
+const CHAIN_BADGE = {
+  fact: '<span class="badge st-fact">факт</span>',
+  norm: '<span class="badge st-fact">норматив</span>',
+  est: '<span class="badge st-est">≈ж</span>',
+  notexist: '<span class="badge st-notexist">не существовало</span>',
+  nodata: '<span class="badge st-nodata">данных нет</span>'
+};
+const CHAIN_HOLE_NAMES = { // служебные ключи пробелов → русские названия ступеней (в текст UI ключи не просачиваются)
+  milk: "молоко (закупочная цена)",
+  norm: "норма расхода",
+  raw: "сырьё",
+  factory: "завод",
+  pack: "упаковка",
+  control: "контроль",
+  transport: "перевозка",
+  platon: "дорожный сбор (Платон)",
+  maut: "дорожный сбор (Maut)",
+  profit: "прибыль производителя",
+  wholesale: "наценка опта",
+  retail: "наценка розницы",
+  vat: "НДС",
+  cost: "маржевые ступени от себестоимости"
+};
+const chainHoleName = id => CHAIN_HOLE_NAMES[id] || id;
+let CHAIN = null;     // последняя построенная лестница (для сверки)
+let CHAIN_SRC = {};   // источники найденных поиском цен: {milk: host, shelf: host}
+
+function chainParams() {
+  return {
+    milk: +$("chMilk").value || 0,
+    milkVat: $("chMilkVat").checked,
+    norm: +$("chNorm").value || 10,
+    plant: +$("chPlant").value || 0,
+    pack: +$("chPack").value || 0,
+    cert: +$("chCert").value || 0,
+    trans: +$("chTrans").value || 0,
+    dist: +$("chDist").value || 0,
+    truck: +$("chTruck").value || 20000,
+    opt: +$("chOpt").value || 0,
+    retail: +$("chRetail").value || 0,
+    profit: +$("chProfit").value || 0
+  };
+}
+
+// --- справочник нормативов: правило, действовавшее в данной стране и году ---
+function normFind(needle, year, cc) {
+  const t = needle.toLowerCase();
+  const matches = DATA.norms.filter(n =>
+    n.rule.toLowerCase().includes(t) && (n.country === "*" || n.country === cc));
+  if (!matches.length) return { st: "none" };
+  const active = matches.filter(n => n.from.slice(0, 4) <= String(year) && (!n.to || n.to.slice(0, 4) >= String(year)));
+  if (active.length) return { st: "ok", n: active[0] };
+  const started = matches.reduce((min, n) => n.from < min ? n.from : min, matches[0].from);
+  if (Number(started.slice(0, 4)) > year) return { st: "notexist", from: started };
+  return { st: "none" };
+}
+function normValue(n, year) {
+  if (Array.isArray(n.value)) return { lo: n.value[0], hi: n.value[1] };
+  if (n.value && typeof n.value === "object") {
+    const ys = Object.keys(n.value).map(Number).filter(y => y <= year).sort((a, b) => a - b);
+    if (!ys.length) return null;               // ряд начинается позже — тариф на год не вшит
+    const y = ys[ys.length - 1];
+    return { v: n.value[y], conf: (n.conf && n.conf[y]) || (typeof n.conf === "string" ? n.conf : "ok"), yr: y };
+  }
+  return { v: n.value, conf: (typeof n.conf === "string" ? n.conf : "ok") };
+}
+function vatRateOf(year, cc) { // продовольственная ставка сыра; рядом — общая
+  const f = normFind("НДС продовольствие", year, cc);
+  const g = normFind("НДС общая", year, cc);
+  const fv = f.st === "ok" ? normValue(f.n, year) : null;
+  const gv = g.st === "ok" ? normValue(g.n, year) : null;
+  if (fv && fv.v != null) return { rate: fv.v, general: gv ? gv.v : null, src: f.n.src };
+  if (gv && gv.v != null) return { rate: gv.v, general: null, src: g.n.src };
+  return null;
+}
+
+// --- очередь поиска через r.jina.ai: ~20 запросов/мин у читателя, поэтому
+//     кэш-first (LS) + пауза 3,5 с между запросами + 2 попытки с ретраем ---
+function chainHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h).toString(36); }
+const chainQ = { items: [], busy: false, last: 0 };
+function chainEnqueue(url, key, ttl) {
+  return new Promise((resolve, reject) => {
+    chainQ.items.push({ url, key, ttl, resolve, reject });
+    chainPump();
+  });
+}
+async function chainPump() {
+  if (chainQ.busy) return;
+  chainQ.busy = true;
+  while (chainQ.items.length) {
+    const job = chainQ.items.shift();
+    try {
+      const c = LS.fresh("tp_chain_" + job.key, job.ttl);
+      if (c) { job.resolve(c.data); continue; }
+      const wait = Math.max(0, chainQ.last + 3500 - Date.now());
+      if (wait) await new Promise(r => setTimeout(r, wait));
+      let text = null, lastErr = null;
+      for (let i = 0; i < 2; i++) {
+        try {
+          const ctl = new AbortController();
+          const killer = setTimeout(() => ctl.abort(), 12000);
+          const r = await fetch("https://r.jina.ai/" + job.url, { signal: ctl.signal });
+          clearTimeout(killer);
+          if (r.ok) { text = await r.text(); break; }
+          lastErr = new Error("HTTP " + r.status);
+        } catch (e) { lastErr = e; }
+        if (i < 1) await new Promise(res => setTimeout(res, 1500));
+      }
+      if (text == null) throw lastErr || new Error("нет связи с r.jina.ai");
+      LS.set("tp_chain_" + job.key, { ts: Date.now(), data: text });
+      job.resolve(text);
+    } catch (e) { job.reject(e); }
+    chainQ.last = Date.now();
+  }
+  chainQ.busy = false;
+}
+
+// --- построение лестницы для страны и года (нормативы свои, цены — из полей) ---
+function buildChainFor(cc, year, p) {
+  const meta = DATA.countries[cc] || DATA.world[cc] || {};
+  const cur = cc === "ru" ? "RUB" : cc === "us" ? "USD" : (meta.cur || CCODE);
+  const conv = v => (cur === CCODE ? { v, approx: false } : { v: v * rate(cur) / rate(CCODE), approx: true });
+  const steps = [], holes = new Set();
+  const vat = vatRateOf(year, cc);
+
+  // молоко: цена за литр (с НДС — извлекаем нетто, входной к вычету)
+  let milkNet = null, milkNote = "";
+  if (p.milk > 0) {
+    if (p.milkVat && vat) {
+      milkNet = p.milk / (1 + vat.rate / 100);
+      milkNote = `цена уже с НДС ${vat.rate}% — извлечено делением: ${fmt(p.milk)}/(1+${vat.rate}/100)=${fmt(milkNet)} нетто; входной налог к вычету`;
+    } else milkNet = p.milk;
+  }
+  const milkSt = p.milk > 0 ? "fact" : "nodata";
+  if (milkSt === "fact" && CHAIN_SRC.milk) milkNote += (milkNote ? "; " : "") + "источник: " + CHAIN_SRC.milk;
+  steps.push({
+    t: "Молоко: закупочная цена", cat: "market", st: milkSt,
+    val: p.milk > 0 ? conv(p.milk) : null,
+    base: p.milk > 0 ? (p.milkVat ? "с НДС; нетто для расчёта: " + fmt(conv(milkNet).v) + " " + cur + "/л" : "без НДС") : "впиши в параметрах или найди поиском",
+    src: p.milk > 0 ? (CHAIN_SRC.milk ? "найдено: " + CHAIN_SRC.milk : "введено вручную") : null,
+    note: milkNote, hole: p.milk > 0 ? null : "milk"
+  });
+  if (p.milk <= 0) holes.add("milk");
+
+  // норма расхода молока на 1 кг сыра — технорма из справочника, вид влияет сильно
+  const kind = ($("chKind") ? $("chKind").value : "");
+  let normLo = null, normHi = null, normSrc = "отраслевые технологические нормы";
+  if (kind) {
+    const r = normFind("молоко на 1 кг сыра, " + kind, year, cc);
+    if (r.st === "ok") { const v = normValue(r.n, year); if (v) { normLo = v.lo; normHi = v.hi; normSrc = r.n.src; } }
+  } else {
+    // вид не указан — честный диапазон по всем видам + вопрос в UI
+    for (const k of ["полутвёрдый", "мягкий", "твёрдый"]) {
+      const r = normFind("молоко на 1 кг сыра, " + k, year, cc);
+      if (r.st === "ok") { const v = normValue(r.n, year); if (v) { normLo = normLo == null ? v.lo : Math.min(normLo, v.lo); normHi = normHi == null ? v.hi : Math.max(normHi, v.hi); } }
+    }
+  }
+  const normQ = !kind ? '<span class="chq">?</span> выбери вид сыра — норма сильно меняет цену: полутвёрдый 9–10, мягкий 5–7, твёрдый (пармезан) 14–16 л/кг'
+    : (normLo != null && (p.norm < normLo || p.norm > normHi) ? `<span class="chq">?</span> для «${kind}» норма обычно ${normLo}–${normHi} л/кг — у тебя ${p.norm}` : null);
+  steps.push({
+    t: "Норма расхода: молоко → сыр", cat: "tech", st: "norm",
+    val: null, txt: fmt(p.norm) + " л/кг",
+    base: (normLo != null ? `справочник: ${normLo}–${normHi} л/кг${kind ? " («" + kind + "»)" : " (все виды)"}` : "норма в справочнике не вшита"),
+    src: normSrc, note: normQ, hole: null
+  });
+
+  // сырьё на 1 кг
+  const milkPerKg = milkNet != null ? milkNet * p.norm : null;
+  steps.push({
+    t: "Сырьё: молоко на 1 кг сыра", cat: "market", st: milkPerKg != null ? milkSt : "nodata",
+    val: milkPerKg != null ? conv(milkPerKg) : null,
+    base: milkPerKg != null ? `${fmt(p.norm)} л/кг × ${fmt(milkNet)} ${cur}/л (нетто)` : "нет цены молока — ступень не считаем",
+    src: null, hole: milkPerKg != null ? null : "milk"
+  });
+
+  let cost = milkPerKg || 0;   // себестоимость (частичная, если есть пробелы)
+  // завод: энергия и труд — % от сырья (расчётная оценка)
+  steps.push({
+    t: "Завод: энергия и труд", cat: "plant", st: milkPerKg != null ? "est" : "nodata",
+    val: milkPerKg != null ? conv(cost * p.plant / 100) : null,
+    base: `${p.plant}% от стоимости сырья — оценка от среднеотраслевых долей затрат`,
+    src: null, hole: milkPerKg != null ? null : "milk"
+  });
+  if (milkPerKg != null) cost += milkPerKg * p.plant / 100;
+  // упаковка, контроль, перевозка
+  steps.push({ t: "Упаковка", cat: "plant", st: "est", val: conv(p.pack), base: `${fmt(p.pack)} ${cur}/кг — оценка`, src: null, hole: null });
+  cost += conv(p.pack).v;
+  steps.push({ t: "Контроль: сертификация, ветслужбы, лаборатория", cat: "control", st: "est", val: conv(p.cert), base: `${fmt(p.cert)} ${cur}/кг — оценка; это услуги подтверждения, НЕ налоги`, src: null, hole: null });
+  cost += conv(p.cert).v;
+  steps.push({ t: "Перевозка: топливо и работа", cat: "plant", st: "est", val: conv(p.trans), base: `${fmt(p.trans)} ${cur}/кг — оценка`, src: null, hole: null });
+  cost += conv(p.trans).v;
+
+  // дорожный сбор: RU — Платон (с 15.11.2015, >12 т); DE — LKW-Maut (с 2005)
+  if (cc === "ru") {
+    const r = normFind("Платон", year, cc);
+    if (r.st === "notexist") {
+      steps.push({ t: "Дорожный сбор (Платон)", cat: "fee", st: "notexist", val: null, txt: "—",
+        base: `в ${year}-м не существовало — появился 15.11.2015 (грузовики >12 т, федеральные дороги)`, src: null, hole: null });
+    } else if (r.st === "ok") {
+      const v = normValue(r.n, year);
+      if (!v || v.v == null) {
+        steps.push({ t: "Дорожный сбор (Платон)", cat: "fee", st: "nodata", val: null,
+          base: "система уже действовала (с 15.11.2015), но тариф на " + year + " год в справочнике не зафиксирован", src: r.n.src, hole: "platon" });
+        holes.add("platon");
+      } else {
+        const perKg = p.truck > 0 ? v.v * p.dist / p.truck : 0;
+        steps.push({ t: "Дорожный сбор (Платон)", cat: "fee", st: "norm", val: { v: perKg, approx: false },
+          base: `тариф ${fmt2(v.v)} ₽/км (ряд ${v.yr}) × ${fmt(p.dist)} км ÷ загрузка фуры ${fmt(p.truck)} кг`,
+          src: r.n.src, note: r.n.note, hole: null });
+        cost += perKg;
+      }
+    } else {
+      steps.push({ t: "Дорожный сбор (Платон)", cat: "fee", st: "nodata", val: null, base: "правило в справочнике не найдено", src: null, hole: "platon" });
+      holes.add("platon");
+    }
+  } else if (cc === "de") {
+    const r = normFind("LKW-Maut", year, cc);
+    if (r.st === "ok") {
+      const v = normValue(r.n, year);
+      if (v) {
+        const mid = (v.lo + v.hi) / 2, perKg = p.truck > 0 ? mid * p.dist / p.truck : 0;
+        steps.push({ t: "Дорожный сбор (LKW-Maut)", cat: "fee", st: "est", val: { v: perKg, approx: false },
+          base: `Maut ${String(v.lo).replace(".", ",")}–${String(v.hi).replace(".", ",")} €/км (зависит от класса эмиссии) × ${fmt(p.dist)} км ÷ ${fmt(p.truck)} кг`,
+          src: r.n.src, note: r.n.note, hole: null });
+        cost += perKg;
+      }
+    } // до 2005 автосборов с грузовиков в этом справочнике нет — ступень опускаем
+  }
+
+  const costHoles = holes.size > 0;
+  // прибыль производителя — с этой маржи начисляется НДС этапа (входной к вычету)
+  const vatStage = vat ? `НДС этапа ≈ ${vat.rate}% × маржа — начислен с маржи, входной к вычету` : null;
+  steps.push({
+    t: "Прибыль производителя", cat: "profit", st: costHoles ? "nodata" : "est",
+    val: costHoles ? null : { v: cost * p.profit / 100, approx: false },
+    base: costHoles ? "не считаем: выше ступени с пробелом" : `${p.profit}% от себестоимости ${fmt(cost)} ${cur}`,
+    src: null, note: vatStage, hole: costHoles ? "cost" : null
+  });
+  const exFactory = costHoles ? null : cost * (1 + p.profit / 100);
+  // опт и розница
+  steps.push({
+    t: "Наценка опта", cat: "margin", st: costHoles ? "nodata" : "est",
+    val: costHoles ? null : { v: exFactory * p.opt / 100, approx: false },
+    base: costHoles ? "не считаем: выше ступень с пробелом" : `${p.opt}% от отпускной цены завода ${fmt(exFactory)} ${cur}`,
+    src: null, note: vatStage, hole: costHoles ? "cost" : null
+  });
+  const wholesale = costHoles ? null : exFactory * (1 + p.opt / 100);
+  steps.push({
+    t: "Наценка розницы", cat: "margin", st: costHoles ? "nodata" : "est",
+    val: costHoles ? null : { v: wholesale * p.retail / 100, approx: false },
+    base: costHoles ? "не считаем: выше ступень с пробелом" : `${p.retail}% от оптовой цены ${fmt(wholesale)} ${cur}`,
+    src: null, note: vatStage, hole: costHoles ? "cost" : null
+  });
+  const net = costHoles ? null : wholesale * (1 + p.retail / 100);
+  // НДС в цене полки: одна ступень у конечной цены; на этапах — вычеты
+  if (vat) {
+    steps.push({
+      t: `НДС в цене полки (${vat.rate}%)`, cat: "tax", st: "norm",
+      val: costHoles ? null : { v: net * vat.rate / 100, approx: false },
+      txt: costHoles ? null : fmt(net * vat.rate / 100) + " " + cur,
+      base: costHoles ? "не считаем: выше ступень с пробелом — заполни цены" : `начислено: нетто ${fmt(net)} + ${vat.rate}% = ${fmt(net * (1 + vat.rate / 100))}; на этапах выше НДС начислялся с маржи с вычетом входного — двойного счёта нет`,
+      src: vat.src + (vat.general != null ? `; общая ставка ${vat.general}%` : ""), note: null, hole: null
+    });
+  } else if (cc === "us") {
+    steps.push({ t: "Налог с продаж (штат)", cat: "tax", st: "est", val: null,
+      base: "федерального НДС нет; налог ставится штатом (0–10%) — добавляется на кассе, в расчёт не включён", src: "законы штатов (DOR)", hole: null });
+  } else {
+    steps.push({ t: "НДС", cat: "tax", st: "nodata", val: null, base: "ставку на год не нашли в справочнике", src: null, hole: "vat" });
+    holes.add("vat");
+  }
+  const gross = (net != null && vat) ? net * (1 + vat.rate / 100) : net;
+  return { cc, year, cur, steps, holes: [...holes], net, vat, gross, p };
+}
+
+function chainStepHtml(s, i) {
+  const badge = CHAIN_BADGE[s.st] || "";
+  const cat = `<span class="badge cat">${CHAIN_CATS[s.cat] || s.cat}</span>`;
+  const num = `<span class="snum">${String(i + 1).padStart(2, "0")}</span>`;
+  const val = s.st === "nodata" || s.st === "notexist"
+    ? ""
+    : `<span class="stair-val">${s.val ? (s.val.approx ? "≈ " : "") + fmt2(s.val.v) + " " : ""}${s.txt || ""}</span>`;
+  const miss = s.st === "notexist"
+    ? `<div class="stair-missing"><b>не существовало</b> в этом году — ${s.base}</div>`
+    : s.st === "nodata"
+      ? `<div class="stair-missing"><b>данных нет:</b> ${s.base} — не размазываем выдуманную цифру</div>`
+      : `<div class="stair-base">${s.base || ""}</div>`;
+  return `<div class="stair"><div class="stair-head">${num}<span class="stitle">${s.t}</span>${cat}${badge}${val}</div>${miss}` +
+    (s.note ? `<div class="stair-src">${s.note}</div>` : "") +
+    (s.src ? `<div class="stair-src">источник: ${s.src}</div>` : "") + `</div>`;
+}
+
+function chainBuild() {
+  const year = +$("year").value;
+  const p = chainParams();
+  CHAIN = buildChainFor(CC, year, p);
+  CHAIN.p = p;
+  const vat = CHAIN.vat;
+  $("chainStatus").innerHTML = `Лестница для ${year} года (${CC === "ru" ? "Россия" : CC === "us" ? "США" : (DATA.world[CC] || {}).w || CC})` +
+    (vat ? ` · НДС продовольствия ${vat.rate}%` : "") +
+    ` · ползунок года не перестраивает лестницу — жми «Построить» после смены года`;
+  let html = CHAIN.steps.map(chainStepHtml).join("");
+  if (CHAIN.net != null) {
+    const m = months(CHAIN.gross, year);
+    html += `<div class="ltotal"><span class="val">${fmt(CHAIN.net)} + НДС = ${fmt(CHAIN.gross)} ${CHAIN.cur}</span>` +
+      `<span class="mo">${isFinite(m) ? "≈ " + niceDuration(m) + " работы" : "зарплата года не задана — месяцы не считаем"}</span></div>`;
+  } else {
+    html += `<div class="ltotal"><span class="rest" style="color:var(--bad)">Точную сумму не считаем: есть пробелы (${CHAIN.holes.map(chainHoleName).join(", ")}) — заполни параметры или найди цены</span></div>`;
+  }
+  $("ladderBox").innerHTML = html;
+  $("tdResult").innerHTML = "";
+}
+
+// --- поиск фактических цен (молоко и полка) через очередь jina → DuckDuckGo ---
+function chainRenderCands(slot, label, cands) {
+  const box = $("chCands");
+  const wrap = document.createElement("div");
+  const cur = CCODE;
+  wrap.innerHTML = `<div class="tiny" style="margin-top:10px"><b>${label}</b> — тапни цену, подставится (в ${CUR} по курсу, пометка ≈):</div>` +
+    (cands.length ? cands.map((c, i) => {
+      const loc = toLocal(c.price, c.cur);
+      return `<button class="cand" data-slot="${slot}" data-i="${i}"><span class="p">${c.cur === cur ? "" : (loc.approx ? "≈ " : "")}${Math.round(loc.v).toLocaleString(LOCALE)} ${CUR}</span><span class="h">${c.host || "источник?"} · ${c.price.toLocaleString()} ${c.cur}${loc.approx ? " (по курсу)" : ""}</span></button>`;
+    }).join("") : '<span class="tiny">цен в выдаче не нашлось — впиши вручную в параметрах</span>');
+  box.appendChild(wrap);
+  wrap.querySelectorAll(".cand").forEach(b => b.addEventListener("click", () => {
+    const c = cands[+b.dataset.i];
+    const loc = toLocal(c.price, c.cur);
+    if (b.dataset.slot === "milk") { $("chMilk").value = Math.round(loc.v * 10) / 10; CHAIN_SRC.milk = c.host || null; }
+    else { $("chShelf").value = Math.round(loc.v); CHAIN_SRC.shelf = c.host || null; }
+    $("chainStatus").innerHTML = `Подставлено: ${c.price.toLocaleString()} ${c.cur}${c.host ? " (" + c.host + ")" : ""} — цены из поиска сверь перед важным решением.`;
+    if (CHAIN) chainBuild();
+  }));
+}
+async function chainSearch() {
+  const year = +$("year").value;
+  const product = $("chProduct").value.trim() || "сыр";
+  const kind = $("chKind").value;
+  $("chCands").innerHTML = "";
+  const curYear = new Date().getFullYear();
+  const jobs = [
+    { slot: "milk", label: "молоко: закупочная цена, за литр", q: (CC === "ru" ? `закупочная цена молока за литр ${year} рублей` : `raw milk farm price per liter ${year}`) },
+    { slot: "shelf", label: `${product}${kind ? " (" + kind + ")" : ""}: цена полки, за кг`, q: (CC === "ru" ? `${product} ${kind} цена за кг${year !== curYear ? " " + year : ""}` : `${product} ${kind} price per kg`) }
+  ];
+  $("chainStatus").innerHTML = "⏳ ищу две цены (молоко и полка) через читатель jina.ai: очередь с паузами — читатель держит ~20 запросов/мин, повторный поиск берётся из кэша…";
+  let done = 0, failed = 0;
+  for (const j of jobs) {
+    try {
+      const text = await chainEnqueue("https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(j.q), "q" + chainHash(j.q), 7 * 24 * 3600 * 1000);
+      chainRenderCands(j.slot, j.label, extractCandidates(text));
+    } catch (e) { failed++; }
+    done++;
+    if (done < jobs.length) $("chainStatus").innerHTML = `⏳ ${done}/${jobs.length}: цены молока есть, ищу цену полки…`;
+  }
+  if (failed === jobs.length) {
+    const ddg = "https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(jobs[0].q);
+    $("chainStatus").innerHTML = `Поиск недоступен (лимит читателя или сеть). <a href="${ddg}" target="_blank" rel="noopener">Открыть поиск вручную</a> и впиши цены в параметрах.`;
+  } else {
+    $("chainStatus").innerHTML = `Готово: тапни цены ниже — подставятся в поля. Кандидаты из поиска — не официальный ряд: сверь.`;
+  }
+}
+
+// --- сверка с реальной ценой полки: режим Б (извлечение НДС делением) + честный остаток ---
+function chainCheck() {
+  const shelf = +$("chShelf").value;
+  const box = $("tdResult");
+  if (!CHAIN) chainBuild();
+  if (!shelf || shelf <= 0) { box.innerHTML = '<div class="warn" style="display:block">Впиши реальную цену полки — сверю с расчётом.</div>'; return; }
+  const year = CHAIN.year, cur = CHAIN.cur;
+  const vat = CHAIN.vat;
+  let netShelf = shelf, vatIn = 0, vatLine = "";
+  if ($("chShelfVat").checked) {
+    if (vat) {
+      netShelf = shelf / (1 + vat.rate / 100);
+      vatIn = shelf - netShelf;
+      vatLine = `НДС извлечён делением (режим Б): ${fmt(shelf)}/(1+${vat.rate}/100)=<b>${fmt(netShelf)}</b> нетто; налог в цене ${fmt(vatIn)} ${cur} — проверка: ${fmt(shelf)}×${vat.rate}/(100+${vat.rate})=${fmt(shelf * vat.rate / (100 + vat.rate))}`;
+    } else {
+      vatLine = "ставку налога на год не нашли — считаю введённую цену как нетто (честная пометка, не выдумка)";
+    }
+  } else {
+    vatLine = "цена введена как без налога — нетто = " + fmt(netShelf) + " " + cur;
+  }
+  const m = months(shelf, year);
+  let verdict = "";
+  if (CHAIN.net != null) {
+    const diff = netShelf - CHAIN.net;
+    const pct = Math.round(Math.abs(diff) / netShelf * 100);
+    if (Math.abs(diff) < Math.max(1, CHAIN.net * 0.02)) {
+      verdict = `<span class="ok">Сходится</span>: расчёт ${fmt(CHAIN.net)} и реальная нетто-цена ${fmt(netShelf)} — разница ${fmt(Math.abs(diff))} ${cur} (в пределах 2%).`;
+    } else if (diff > 0) {
+      verdict = `Расчёт покрыл ${Math.round(CHAIN.net / netShelf * 100)}% цены. Остаток <span class="rest">${fmt(diff)} ${cur} (${pct}%)</span> — <b>не нашли подтверждения</b>: не размазываем по ступеням, показываем честно.`;
+    } else {
+      verdict = `Расчёт <b>выше</b> реальной цены на <span class="rest">${fmt(-diff)} ${cur} (${pct}%)</span> — какие-то оценки ступеней завышены (завод, наценки, прибыль): поправь параметры под свой случай.`;
+    }
+  } else {
+    verdict = `В расчёте есть пробелы (${CHAIN.holes.map(chainHoleName).join(", ")}) — сверка нетто невозможна. Налог в введённой цене показан честно.`;
+  }
+  box.innerHTML = `<div class="verdict2">Цена полки ${fmt(shelf)} ${cur} = <span class="ok">${isFinite(m) ? niceDuration(m) + " работы" : "цена без зарплаты года"}</span>.<br>${vatLine}<br>${verdict}</div>`;
+}
+
+// --- сравнение лет бок о бок: РФ 2006/2016/2026 + Германия 2026 ---
+async function chainCompare() {
+  const p = chainParams();
+  const cols = [
+    { cc: "ru", year: 2006, name: "Россия, 2006" },
+    { cc: "ru", year: 2016, name: "Россия, 2016" },
+    { cc: "ru", year: 2026, name: "Россия, 2026" },
+    { cc: "de", year: 2026, name: "Германия, 2026" }
+  ];
+  if (!RATES || !RATES.EUR) await loadRates(); // офлайн: в loadRates есть локальный фолбэк курсов
+  if (!RATES || !RATES.EUR) {
+    $("ladderBox").innerHTML = '<div class="warn" style="display:block">Нет курсов валют (er-api недоступен) — сравнение с Германией в валюту твоей страны не пересчитать честно. Обнови страницу при сети.</div>';
+    return;
+  }
+  const built = cols.map(c => ({ ...c, ch: buildChainFor(c.cc, c.year, p) }));
+  let html = '<div class="tiny" style="margin-top:8px">Цены из полей параметров — общие для всех колонок (в текущих ценах): для истории подставь закупочные цены того года. Нормативы — свои для каждой колонки.</div><div class="cmp">';
+  for (const col of built) {
+    html += `<div class="cmpcol"><h4>${col.name} <span class="tiny">${col.ch.cur}</span></h4>`;
+    for (const s of col.ch.steps) {
+      const v = s.st === "notexist" ? '<span class="cmpmissing">не было (с 15.11.2015)</span>'
+        : s.st === "nodata" ? '<span class="cmpmissing">данных нет</span>'
+        : s.val ? `${s.val.approx ? "≈ " : ""}${fmt2(s.val.v)}${s.txt ? " " + s.txt : ""}` : "—";
+      html += `<div class="cmpstep"><span>${s.t}</span><span class="v">${v}</span></div>`;
+    }
+    if (col.ch.net != null) {
+      html += `<div class="cmpstep" style="border-top:2px solid var(--ink);font-weight:700"><span>полка с НДС</span><span class="v">${fmt(col.ch.gross)} ${col.ch.cur}</span></div>`;
+      const loc = toLocal(col.ch.gross, col.ch.cur);
+      html += `<div class="cmpstep"><span>в валюте твоей страны</span><span class="v">${loc.approx ? "≈ " : ""}${fmt(loc.v)} ${CUR}</span></div>`;
+    } else {
+      html += `<div class="cmpstep"><span>полка с НДС</span><span class="cmpmissing">пробелы: ${col.ch.holes.map(chainHoleName).join(", ")}</span></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div><div class="tiny">Месяцы работы для колонок не считаем: зарплатный ряд здесь только у выбранной страны — чужие зарплаты оценочные, честнее сравнивать структуры ступеней, а месяцы смотрят в основной таблице.</div>`;
+  $("ladderBox").innerHTML = html;
+  $("chainStatus").innerHTML = "Сравнение: структура ступеней по годам. Нормативы (ставки, сборы) свои в каждой колонке; цены из полей — общие.";
+}
+
+// ===== datalist стран =====
+function buildCountryList() {
+  let opts = `<option value="Россия">официальные данные</option><option value="USA / США">официальные данные</option>`;
+  for (const m of Object.values(DATA.world)) opts += `<option value="${m.w}">оценка Всемирного банка</option>`;
+  $("ccList").innerHTML = opts;
+  // фоновое расширение списком ВБ (английские имена, кэш 24ч)
+  (async () => {
+    try {
+      const list = await fetchWbCountries();
+      const have = new Set(Object.values(DATA.world).map(m => m.w.toLowerCase()).concat(["россия", "usa / сша"]));
+      const extra = list.filter(x => !have.has(x.n)).slice(0, 200)
+        .map(x => `<option value="${x.n}">оценка Всемирного банка (англ. название)</option>`).join("");
+      $("ccList").innerHTML = opts + extra;
+    } catch (e) { /* словаря 65 стран достаточно */ }
+  })();
+}
+
+// ===== init =====
+function init() {
+  const intro = $("intro");
+  $("goBtn").addEventListener("click", () => intro.classList.add("hide"));
+  $("howLink").addEventListener("click", () => { intro.classList.remove("hide"); intro.scrollTop = 0; });
+
+  const yIn = $("year");
+  yIn.addEventListener("input", () => {
+    $("yearLabel").textContent = yIn.value;
+    renderRows(+yIn.value);
+    updateWageThen();
+  });
+  $("myWage").addEventListener("input", e => {
+    localStorage.setItem("tp_wage_" + CC, e.target.value);
+    updateWageThen();
+    renderRows(+$("year").value);   // фолбэк «своя зарплата» перестраивает месяцы сразу
+  });
+  $("cc").addEventListener("change", async e => {
+    const raw = e.target.value;
+    let parsed = parseCountry(raw);
+    if (!parsed) {
+      try {
+        const t = raw.trim().toLowerCase();
+        const hit = (await fetchWbCountries()).find(x => x.n === t);
+        if (hit) {
+          const low = hit.i.toLowerCase();
+          parsed = (low === "ru" || low === "us") ? low : hit.i; // официальные — свои ключи
+        }
+      } catch (err) { /* фолбэк недоступен — сообщим ниже */ }
+    }
+    if (parsed) { CC = parsed; CC_NAME = raw.trim(); await applyCountry(); }
+    else $("wageNote").innerHTML = '<span class="err">Страна не распознана. Выбери из списка: Россия, США или одна из 65+ (Германия, Казахстан…)</span>';
+  });
+  $("fAdd").addEventListener("click", addCustom);
+  $("qFind").addEventListener("click", findPrice);
+  $("qName").addEventListener("keydown", e => { if (e.key === "Enter") findPrice(); });
+  $("chBuild").addEventListener("click", chainBuild);
+  $("chFind").addEventListener("click", chainSearch);
+  $("chCheck").addEventListener("click", chainCheck);
+  $("chCompare").addEventListener("click", chainCompare);
+  $("fYear").value = new Date().getFullYear();
+
+  buildCountryList();
+  loadRates().then(() => applyCountry());
+
+  const f = DATA.fxLive;
+  $("fxLive").textContent = `$1 = ${f.usd.toFixed(2)} ₽ на ${f.date} (${f.src})`;
+
+  // PWA: сервис-воркер даёт офлайн-каркас и иконку «установить»
+  // требует безопасный контекст: https или localhost (там можно и по http)
+  const secure = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  if ("serviceWorker" in navigator && secure) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+init();
+</script>
+</body>
+</html>
