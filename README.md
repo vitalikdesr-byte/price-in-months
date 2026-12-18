@@ -1,5 +1,18 @@
 # Месяцы работы — сколько стоит жизнь на самом деле
 
+## 🌍 English — Months of Work: what life really costs
+
+> **Status: an idea example.** Published as-is; no active development planned. Working code under MIT — take it, study it, build on it.
+
+**The idea in two lines.** Money is a rubber ruler: the ruble lost thousands of times its value, so "it got 5.5× more expensive!" means nothing. A price in **months of work** is a rigid ruler: how many months an average person must work to afford a thing.
+
+- **Calculator (live): https://vitalikdesr-byte.github.io/price-in-months/**
+- Converts any price into months/weeks/minutes of *your* work; converts old prices into today's ("the 2006 Lada cost 14.6 months of work, the 2026 one — 8.2: in work-time the car got **1.8× cheaper**, though in rubles it's 5.5× dearer").
+- Works for **any country**: official statistics for Russia and the US, ~266 more countries estimated from World Bank data, or just type your own salary.
+- Type "PlayStation 5" → the site finds current prices on the web by itself. No AI — just search, division and honest sources.
+- "Where does the price come from?" — the full cost chain from raw material to shelf, step by step.
+- UI is in Russian; the formulas are universal: `months = price ÷ average salary of the same year`.
+
 > **Статус: идея-пример.** Автор выложил концепцию как есть и не планирует активную разработку. Код рабочий (MIT) — берите, разбирайте, развивайте.
 
 Цены в рублях — резиновая линейка (рубль обесценивался в тысячи раз). Цена в **месяцах работы** — жёсткая: сколько месяцев нужно работать среднему человеку, чтобы купить вещь.
